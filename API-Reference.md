@@ -1,3 +1,5 @@
+## Object Model
+
 Functions in table returned by `require("pgmoon")`:
 
 ### `new(options={})`
@@ -152,3 +154,136 @@ parameterized queries.
 ### str = tostring(postgres)
 
 Returns string representation of current state of `Postgres` object.
+
+## Managing Types
+
+### Type conversion
+
+Postgres has a very rich set of types built in. pgmoon will do its best to
+convert any Postgres types into the appropriate Lua type.
+
+All integer, floating point, and numeric types are converted into Lua's number
+type. The boolean type is converted into a Lua boolean. The JSON type is
+decoded into a Lua table using Lua CJSON. Lua tables can be encoded to JSON as
+described below.
+
+Any array types are automatically converted to Lua array tables. If you need to
+encode an array in Lua to Postgres' array syntax you can use the
+`pgmoon.arrays` module. See below.
+
+Any other types are returned as Lua strings.
+
+### Handling arrays
+
+Arrays are automatically decoded when they are returned from a query. Numeric,
+string, and boolean types are automatically loaded accordingly. Nested arrays
+are also supported.
+
+Use `as_array` to encode a Lua table to array syntax for a query:
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+
+local as_array = require("pgmoon.arrays").as_array
+local my_array = {1,2,3,4,5}
+pg:query("insert into some_table (some_arr_col) values($1)",  as_array(my_array))
+```
+
+### Handling JSON
+
+`json` and `jsonb` types are automatically decoded when they are returned from
+a query.
+
+Use `as_json` to encode a Lua table to the JSON syntax for a query:
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+
+local as_json = require("pgmoon.json").as_json
+local my_tbl = {hello = "world"}
+pg:query("insert into some_table (some_json_col) values($1)", as_json(my_tbl))
+```
+
+### Handling hstore
+
+Because `hstore` is an extension type, a query is reuired to find out the type
+id before pgmoon can automatically decode it. Call the `setup_hstore` method on
+your connection object after connecting to set it up.
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+pg:setup_hstore()
+```
+
+Use `as_hstore` to encode a Lua table into hstore syntax when updating and
+inserting:
+
+```lua
+local as_hstore = require("pgmoon.hstore").as_hstore
+local tbl = {foo = "bar"}
+pg:query("insert into some_table (hstore_col) values($1)", as_hstore(tbl))
+```
+
+You can manually decode a hstore value from string using the `decode_hstore`
+function. This is only required if you didn't call `setup_hstore`.
+
+```lua
+local decode_hstore = require("pgmoon.hstore").decode_hstore
+local res = pg:query("select * from some_table")
+local hstore_tbl = decode_hstore(res[1].hstore_col)
+```
+
+### Converting `NULL`s
+
+By default `NULL`s in Postgres are converted to `nil`, meaning they aren't
+visible in the resulting tables. If you want to convert `NULL`s to some visible
+value set `convert_null` to `true` on the `Postgres` object:
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+
+pg.convert_null = true
+local res = pg:query("select NULL the_null")
+
+assert(pg.NULL == res[1].the_null)
+```
+
+As shown above, the `NULL` value is set to `pg.NULL`. You can change this value
+to make pgmoon use something else as `NULL`. For example if you're using
+OpenResty you might want to reuse `ngx.null`.
+
+If the `NULL` value is required in a query parameter, you can pass the `Postgres` object's `NULL`
+property:
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+
+local res = pg:query("select coalesce($1, 'example') AS val", pg:NULL)
+
+assert("example" == res[1].val)
+```
+
+Passing `nil` is error prone due to the way Lua handles array values; trailing `nil`s are always
+omitted. By passing `pg:NULL` your `NULL` value will always be processed by pgmoon as intended. So
+for values that may be `NULL`:
+
+```lua
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(auth)
+pg:connect()
+
+local res = pg:query("insert into log_table (ip, url, referrer) VALUES($1, $2, $3)",
+                     ngx.var.remote_addr,
+                     ngx.var.uri,
+                     ngx.req.get_headers()["Referer"] or pg:NULL)
+```
