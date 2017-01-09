@@ -14,7 +14,7 @@ type when instantiating.
 It's a perfect candidate for running your queries both inside OpenResty's
 environment and on the command line (eg. tests) in web frameworks like [Lapis][3].
 
-## Install
+## [Install](Install)
 
 ```bash
 $ luarocks install pgmoon
