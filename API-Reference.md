@@ -140,16 +140,18 @@ error message.
 
 Escapes a Lua value for use as a Postgres value interpolated into a query
 string. When sending user provided data into a query you should use this method
-to prevent SQL injection attacks. Note: you do not need this method when using
-parameterized queries.
+to prevent SQL injection attacks.
+
+**Note: you do not need this method when using parameterized queries.**
 
 ### escaped = postgres:escape_identifier(val)
 
 Escapes a Lua value for use as a Postgres identifier. This includes things like
 table or column names. This does not include regular values, you should use
 `escape_literal` for that. Identifier escaping is required when names collide
-with built in language keywords. Note: you do not need this method when using
-parameterized queries.
+with built in language keywords.
+
+**Note: you do not need this method when using parameterized queries.**
 
 ### str = tostring(postgres)
 
@@ -162,7 +164,7 @@ convert any Postgres types into the appropriate Lua type.
 
 All integer, floating point, and numeric types are converted into Lua's number
 type. The boolean type is converted into a Lua boolean. The JSON type is
-decoded into a Lua table using [Lua CJSON](https://www.kyne.com.au/~mark/software/lua-cjson-manual.html). Lua tables can be encoded to JSON as
+decoded into a Lua table using [Lua CJSON][1]. Lua tables can be encoded to JSON as
 described below.
 
 Any array types are automatically converted to Lua array tables. If you need to
@@ -283,3 +285,7 @@ local res = pg:query("insert into log_table (ip, url, referrer) VALUES($1, $2, $
                      ngx.var.uri,
                      ngx.req.get_headers()["Referer"] or pg:NULL)
 ```
+
+## References
+
+* [1] https://www.kyne.com.au/~mark/software/lua-cjson-manual.html
