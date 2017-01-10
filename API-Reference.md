@@ -5,6 +5,36 @@
 
 Functions in table returned by `require("pgmoon")`:
 
+<table>
+<thead><tr><th>method</th><th>returns</th><th>description</th></tr></thead>
+<tbody>
+  <tr><td><pre>new(options={})</pre></td>
+      <td>Postgres object</td>
+      <td>Creates a new `Postgres` object. Does not connect automatically. Takes a table of options.
+          The table can have the following keys:
+        <ul>
+          <li><b>host:</b> the host to connect to (default: `"127.0.0.1"`)
+          <li><b>port:</b> the port to connect to (default: `"5432"`)
+          <li><b>user:</b> the database username to authenticate (default: `"postgres"`)
+          <li><b>database:</b> (required) the database name to connect to
+          <li><b>password:</b> password for authentication, optional depending on server configuration
+          <li><b>ssl:</b> enable ssl (default: `false`)
+          <li><b>ssl_verify:</b> verify server certificate (default: `nil`)
+          <li><b>ssl_required:</b> abort the connection if the server does not support SSL connections (default: `nil`)
+          <li><b>pool:</b> name of pool to use when using OpenResty cosocket (defaults to `"#{host}:#{port}:#{database}"`)
+          <li><b>socket_type:</b> the type of socket to use, one of: "nginx", "luasocket", "cqueues" (default: "nginx" if in nginx, "luasocket" otherwise)
+        </ul></td></tr>
+</tbody>
+</table>
+
+| method | description
+| --- | ---
+| [`Postgres:new(options={})`](#newoptions) | Creates a new `Postgres` object. Does not connect automatically. |
+| `Postgres:connect()` | Connects to the PostgreSQL server using the credentials specified in `:new(...)`. |
+| `Postgres:disconnect()` | Closes the socket to the server if one is open. |
+| `Postgres:keepalive(...)` | Relinquishes socket to OpenResty socket pool via the `setkeepalive` method. |
+| `Postgres:query(query_string, ...)` | Sends a query to the server. |
+
 ### `new(options={})`
 
 Creates a new `Postgres` object. Does not connect automatically. Takes a table
@@ -23,26 +53,26 @@ of options. The table can have the following keys:
 
 Methods on the `Postgres` object returned by `new`:
 
-### success, err = postgres:connect()
+### `success, err = postgres:connect()`
 
 Connects to the Postgres server using the credentials specified in the call to
 `new`. On success returns `true`, on failure returns `nil` and the error
 message.
 
 
-### success, err = postgres:disconnect()
+### `success, err = postgres:disconnect()`
 
 Closes the socket to the server if one is open. No other methods should be
 called on the object after this other than another call to connect.
 
 
-### success, err = postgres:keepalive(...)
+### `success, err = postgres:keepalive(...)`
 
 Relinquishes socket to OpenResty socket pool via the `setkeepalive` method. Any
 arguments passed here are also passed to `setkeepalive`.
 
-### result, num_queries = postgres:query(query_string, params...)
-### result, err, partial, num_queries = postgres:query(query_string, params...)
+### `result, num_queries = postgres:query(query_string, ...)`
+### `result, err, partial, num_queries = postgres:query(query_string, ...)`
 
 Sends a query to the server. On failure returns `nil` and the error message.
 
