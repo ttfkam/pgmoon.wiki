@@ -76,7 +76,7 @@ Alternatively whether using OpenResty or not, you can use 3rd party connection p
 
 ### Authentication types
 
-Postgres has a handful of authentication types. pgmoon currently supports
+Postgres has several authentication methods. pgmoon currently supports
 Trust and MD5 authentication.
 
 ## [API Reference](API-Reference)
