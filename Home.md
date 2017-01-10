@@ -36,19 +36,7 @@ assert(pg:connect())
 local res = assert(pg:query("select * from users where username = $1", "leafo"))
 ```
 
-If you are using OpenResty you can relinquish the socket after you
-are done with it so it can be reused in future requests with built-in connection pooling:
-
-```lua
-pg:keepalive()
-```
-
-Alternatively whether using OpenResty or not, you can use 3rd party connection pooling with
-[PgBouncer](https://pgbouncer.github.io/) or — for more complex installations — [Pgpool](http://www.pgpool.net/mediawiki/index.php/Main_Page).
-
-## [API Reference](API-Reference)
-
-## SSL connections
+### SSL connections
 
 pgmoon can establish an SSL connection to a Postgres server. It can also refuse
 to connect to it if the server does not support SSL.
@@ -74,10 +62,24 @@ In OpenResty, make sure to configure the [lua_ssl_trusted_certificate][7]
 directive if you wish to verify the server certificate, as the LuaSec-only
 options become irrelevant in that case.
 
-## Authentication types
+### Connection Pooling
+
+If you are using OpenResty you can relinquish the socket after you
+are done with it so it can be reused in future requests with built-in connection pooling:
+
+```lua
+pg:keepalive()
+```
+
+Alternatively whether using OpenResty or not, you can use 3rd party connection pooling with
+[PgBouncer](https://pgbouncer.github.io/) or — for more complex installations — [Pgpool](http://www.pgpool.net/mediawiki/index.php/Main_Page).
+
+### Authentication types
 
 Postgres has a handful of authentication types. pgmoon currently supports
 Trust and MD5 authentication.
+
+## [API Reference](API-Reference)
 
 # Project Info
 
