@@ -79,6 +79,8 @@ options become irrelevant in that case.
 Postgres has a handful of authentication types. pgmoon currently supports
 Trust and MD5 authentication.
 
+# Project Info
+
 ## Contact
 
 Author: Leaf Corcoran (leafo) ([@moonscript](http://twitter.com/moonscript))
