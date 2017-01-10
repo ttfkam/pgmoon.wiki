@@ -1,5 +1,5 @@
+* [Lapis](https://leafo.net/lapis/)
+* [Lua](https://www.lua.org/)
+* [MoonScript](https://moonscript.org/)
 * [OpenResty](https://openresty.org)
 * [PostgreSQL](https://www.postgresql.org)
-* [MoonScript](https://moonscript.org/)
-* [Lua](https://www.lua.org/)
-* [Lapis](https://leafo.net/lapis/)
