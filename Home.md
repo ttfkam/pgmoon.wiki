@@ -26,9 +26,9 @@ $ luarocks install pgmoon
 local pgmoon = require("pgmoon")
 local pg = pgmoon.new({
   host = "10.0.4.37",  -- default is "127.0.0.1"
-  port = "5432",       -- default is "5432"
+  port = "6543",       -- default is "5432"
   database = "mydb",
-  user = "postgres"
+  user = "myuser"      -- default is "postgres"
 })
 assert(pg:connect())
 local res = assert(pg:query("select * from users where username = $1", "leafo"))
@@ -47,12 +47,12 @@ on LuaSec for SSL connections in such contexts.
 local pgmoon = require("pgmoon")
 local pg = pgmoon.new({
   host = "127.0.0.1",
-  ssl = true, -- enable SSL
-  ssl_verify = true, -- verify server certificate
-  ssl_required = true, -- abort if the server does not support SSL connections
-  cafile = "...", -- certificate authority (LuaSec only)
-  cert = "...", -- client certificate (LuaSec only)
-  key = "...", -- client key (LuaSec only)
+  ssl = true,          -- enable SSL, default is false
+  ssl_verify = true,   -- verify server certificate, default is false
+  ssl_required = true, -- abort if the server does not support SSL connections, default is false
+  cafile = "...",      -- certificate authority (LuaSec only)
+  cert = "...",        -- client certificate (LuaSec only)
+  key = "...",         -- client key (LuaSec only)
 })
 assert(pg:connect())
 ```
