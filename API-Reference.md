@@ -1,7 +1,7 @@
-* [Object Model](#om)
-* [Type Conversion](#type-conv)
+* [Object Model](#object-model)
+* [Type Conversion](#type-conversion)
 
-## [[Object Model|om]]
+## Object Model
 
 Functions in table returned by `require("pgmoon")`:
 
@@ -160,7 +160,7 @@ with built in language keywords.
 
 Returns string representation of current state of `Postgres` object.
 
-## [[Type Conversion|type-conv]]
+## Type Conversion
 
 Postgres has a very rich set of types built in. pgmoon will do its best to
 convert any Postgres types into the appropriate Lua type.
