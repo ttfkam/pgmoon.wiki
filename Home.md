@@ -25,15 +25,15 @@ $ luarocks install pgmoon
 ```lua
 local pgmoon = require("pgmoon")
 local pg = pgmoon.new({
-  host = "127.0.0.1",
-  port = "5432",
+  host = "10.0.4.37",  -- default is "127.0.0.1"
+  port = "5432",       -- default is "5432"
   database = "mydb",
   user = "postgres"
 })
-
 assert(pg:connect())
-
 local res = assert(pg:query("select * from users where username = $1", "leafo"))
+ngx.print(res[1].email)
+pg:disconnect()
 ```
 
 ### SSL connections
@@ -54,7 +54,6 @@ local pg = pgmoon.new({
   cert = "...", -- client certificate (LuaSec only)
   key = "...", -- client key (LuaSec only)
 })
-
 assert(pg:connect())
 ```
 
@@ -68,7 +67,11 @@ If you are using OpenResty you can relinquish the socket after you
 are done with it so it can be reused in future requests with built-in connection pooling:
 
 ```lua
-pg:keepalive()
+local pgmoon = require("pgmoon")
+local pg = pgmoon.new(options)
+local res = assert(pg:query("select * from users where username = $1", "leafo"))
+ngx.print(res[1].email)
+pg:keepalive()  -- instead of pg:disconnect()
 ```
 
 Alternatively whether using OpenResty or not, you can use 3rd party connection pooling with
