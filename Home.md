@@ -2,19 +2,19 @@
 
 [![Build Status](https://travis-ci.org/leafo/pgmoon.svg?branch=master)](https://travis-ci.org/leafo/pgmoon)
 
-pgmoon is a PostgreSQL client library written in pure Lua (MoonScript).
+pgmoon is a PostgreSQL client library written in pure [Lua][] ([MoonScript][]).
 
-pgmoon was originally designed for use in [OpenResty][5] to take advantage of
-the [cosocket api][4] to provide asynchronous queries but it also works in the
-regular Lua environment as well using [LuaSocket][1] (and optionally
-[LuaCrypto][2] for MD5 authentication and [LuaSec][6] for SSL connections).
+pgmoon was originally designed for use in [OpenResty][] to take advantage of
+the [cosocket api][1] to provide asynchronous queries but it also works in the
+regular Lua environment as well using [LuaSocket][] (and optionally
+[LuaCrypto][] for MD5 authentication and [LuaSec][] for SSL connections).
 pgmoon can also use [cqueues][]' socket when passed `"cqueues"` as the socket
 type when instantiating.
 
 It's a perfect candidate for running your queries both inside OpenResty's
-environment and on the command line (eg. tests) in web frameworks like [Lapis][3].
+environment and on the command line (eg. tests) in web frameworks like [Lapis][].
 
-## [Install](Install)
+## [[Install]]
 
 ```bash
 $ luarocks install pgmoon
@@ -58,7 +58,7 @@ local pg = pgmoon.new({
 assert(pg:connect())
 ```
 
-In OpenResty, make sure to configure the [lua_ssl_trusted_certificate][7]
+In OpenResty, make sure to configure the [lua_ssl_trusted_certificate][]
 directive if you wish to verify the server certificate, as the LuaSec-only
 options become irrelevant in that case.
 
@@ -72,14 +72,14 @@ pg:keepalive()
 ```
 
 Alternatively whether using OpenResty or not, you can use 3rd party connection pooling with
-[PgBouncer](https://pgbouncer.github.io/) or — for more complex installations — [Pgpool](http://www.pgpool.net/mediawiki/index.php/Main_Page).
+[PgBouncer][] or — for more complex installations — [Pgpool][].
 
 ### Authentication types
 
 Postgres has several authentication methods. pgmoon currently supports
 Trust and MD5 authentication.
 
-## [API Reference](API-Reference)
+## [[API Reference]]
 
 # Project Info
 
@@ -89,7 +89,7 @@ Author: Leaf Corcoran (leafo) ([@moonscript](http://twitter.com/moonscript))
 Email: leafot@gmail.com
 Homepage: <http://leafo.net>
 
-## [Changelog](Changelog)
+## [[Changelog]]
 
 ## License (MIT)
 
@@ -114,11 +114,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-  [1]: http://w3.impa.br/~diego/software/luasocket/
-  [2]: http://mkottman.github.io/luacrypto/
-  [3]: https://leafo.net/lapis
-  [4]: https://github.com/openresty/lua-nginx-module#ngxsockettcp
-  [5]: https://openresty.org/
-  [6]: https://github.com/brunoos/luasec
-  [7]: https://github.com/openresty/lua-nginx-module#lua_ssl_trusted_certificate
+  [1]: https://github.com/openresty/lua-nginx-module#ngxsockettcp
+  [LuaSocket]: http://w3.impa.br/~diego/software/luasocket/
+  [LuaCrypto]: http://mkottman.github.io/luacrypto/
+  [Lapis]: https://leafo.net/lapis
+  [OpenResty]: https://openresty.org/
+  [LuaSec]: https://github.com/brunoos/luasec
+  [lua_ssl_trusted_certificate]: https://github.com/openresty/lua-nginx-module#lua_ssl_trusted_certificate
   [cqueues]: http://25thandclement.com/~william/projects/cqueues.html
+  [Lua]: https://www.lua.org/
+  [MoonScript]: https://moonscript.org/
+  [PgBouncer]: https://pgbouncer.github.io/
+  [Pgpool]: http://www.pgpool.net/mediawiki/index.php/Main_Page
