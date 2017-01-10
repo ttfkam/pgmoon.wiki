@@ -20,7 +20,7 @@ environment and on the command line (eg. tests) in web frameworks like [Lapis][3
 $ luarocks install pgmoon
 ```
 
-## Example
+## Usage
 
 ```lua
 local pgmoon = require("pgmoon")
