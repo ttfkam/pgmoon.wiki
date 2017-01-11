@@ -13,10 +13,31 @@
 
 | method | description
 | --- | ---
-| [`Postgres:connect()`](#connect) | Connects to PostgreSQL using the credentials specified in `:new(...)`. |
-| [`Postgres:disconnect()`](#disconnect) | Closes the socket to the server if one is open. |
-| [`Postgres:keepalive(...)`](#keepalive) | Relinquishes socket to OpenResty socket pool using `setkeepalive`. |
-| [`Postgres:query(query_string, ...)`](#query) | Sends a query to the server. |
+| [`postgres:connect()`](#connect) | Connects to PostgreSQL using the credentials specified in `:new(...)`. |
+| [`postgres:disconnect()`](#disconnect) | Closes the socket to the server if one is open. |
+| [`postgres:keepalive(...)`](#keepalive) | Relinquishes socket to OpenResty socket pool using `setkeepalive`. |
+| [`postgres:query(query_string, ...)`](#query) | Sends a query to the server with optional parameters. |
+| [`postgres:as_ident(val)`](#as-ident) | Escapes a Lua value for use as a PostgreSQL identifier. |
+| [`as_array(tbl)`](#as-array) | Escapes a Lua table for use as a PostgreSQL array value. |
+| [`as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
+| [`as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
+| **[Old string concatenation methods](using-string-concatenation-to-generate-queries)** | |
+| [`postgres:escape_identifier(val)`](#escape-ident) | Escapes a Lua value for use as a PostgreSQL identifier. |
+| [`postgres:escape_literal(val)`](#escape-literal) | Escapes a Lua value for use as a PostgreSQL value. |
+
+## External functions for encoding/decoding
+
+| function | description
+| --- | ---
+| [`as_array(tbl)`](#as-array) | Escapes a Lua table for use as a PostgreSQL array value. |
+| [`as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
+| [`as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
+| [`decode_json(tbl)`](#decode-json) | Converts a PostgreSQL json or jsonb result value to a Lua table. |
+| [`decode_hstore(tbl)`](#decode-hstore) | Converts a PostgreSQL hstore result value to a Lua table. |
+| **[Old string concatenation methods](using-string-concatenation-to-generate-queries)** | |
+| [`encode_array(tbl)`](#encode-array) | Escapes a Lua table for use as a PostgreSQL array value. |
+| [`encode_json(tbl)`](#encode-json) | Escapes a Lua table for use as a PostgreSQL json value. |
+| [`encode_hstore(tbl)`](#encode-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
 
 ---
 
@@ -61,7 +82,7 @@ message.
 
 ---
 
-## <a name="disconnect"></a>`success, err = postgres:disconnect()`
+## <a name="disconnect"></a>`success, err = pg:disconnect()`
 
 Closes the socket to the server if one is open. No other methods should be
 called on the object after this other than another call to connect.
@@ -76,7 +97,7 @@ called on the object after this other than another call to connect.
 
 ---
 
-## <a name="keepalive"></a>`success, err = postgres:keepalive(...)`
+## <a name="keepalive"></a>`success, err = pg:keepalive(...)`
 
 Relinquishes socket to OpenResty socket pool via the [`setkeepalive`](https://github.com/openresty/lua-nginx-module#tcpsocksetkeepalive) method. Any arguments passed here (if any) are also passed to `setkeepalive`.
 
@@ -90,8 +111,8 @@ Relinquishes socket to OpenResty socket pool via the [`setkeepalive`](https://gi
 
 ---
 
-## <a name="query"></a>`result, num_queries = postgres:query(query_string, ...)`
-## `result, err, partial, num_queries = postgres:query(query_string, ...)`
+## <a name="query"></a>`result, num_queries = pg:query(query_string, ...)`
+## `result, err, partial, num_queries = pg:query(query_string, ...)`
 
 Sends a query to the server. On failure returns `nil` and the error message.
 
@@ -190,25 +211,46 @@ error message.
 
 ---
 
-## escaped = postgres:escape_literal(val)
+## <a name="as-ident"></a>closure = pg:as_ident(val)
 
-Escapes a Lua value for use as a Postgres value interpolated into a query
-string. When sending user provided data into a query you should use this method
-to prevent SQL injection attacks.
+Escapes a Lua value for use as a PostgreSQL identifier. This includes things like
+table or column names where you are passing parameterized values to generate
+your database query. This does not include regular values as they do not need an
+explicit escape process with parameterized queries. Identifier escaping is
+required when names collide with built in language keywords.
 
-**Note: Do not use this method with parameterized queries.**
+### Example
+
+```lua
+local result = pg:query("select id, name from $1", pg:as_ident("users"))
+```
+
+This would send the query `select id, name from "users"` to PostgreSQL and
+return the appropriate result.
 
 ---
 
-## escaped = postgres:escape_identifier(val)
+## <a name="escape-literal"></a>escaped = pg:escape_literal(val)
+
+Escapes a Lua value for use as a Postgres value
+[concatenated into a query](#using-string-concatenation-to-generate-queries)
+string. When sending user-provided data into a query you should use this method
+to avoid [SQL injection vulnerabilities](https://en.wikipedia.org/wiki/SQL_injection).
+
+**Warning: Do not use this method with parameterized queries.**
+
+---
+
+## <a name="escape-literal"></a>escaped = pg:escape_identifier(val)
 
 Escapes a Lua value for use as a PostgreSQL identifier. This includes things like
-table or column names where you are concatenating strings to generate your database
-query. This does not include regular values, you should use `escape_literal` for
-that. Identifier escaping is required when names collide with built in language
-keywords.
+table or column names where you are
+[concatenating strings](#using-string-concatenation-to-generate-queries) to generate
+your database query. This does not include regular values, you should use
+`escape_literal` for that. Identifier escaping is required when names collide with
+built in language keywords.
 
-**Note: Do not use this method with parameterized queries. Use `postgres:as_identifier(val)` instead.**
+**Warning: Do not use this method with parameterized queries. Use `pg:as_identifier(val)` instead.**
 
 ---
 
@@ -256,7 +298,7 @@ pg:query("select * from cars where cylinders = $1 and displacement = $2",  6, 2.
 pg:query("select * from cars where make = $1 and model = $2",  "Honda", "Odyssey")
 ```
 
-### Arrays
+### <a name="as-array"></a>Arrays
 
 Arrays are automatically decoded when they are returned from a query. Numeric,
 string, and boolean types are automatically loaded accordingly. Nested arrays
@@ -270,7 +312,7 @@ local my_array = {1,2,3,4,5}
 pg:query("insert into some_table (some_arr_col) values($1)",  as_array(my_array))
 ```
 
-### JSON
+### <a name="as-json"></a>JSON
 
 `json` and `jsonb` types are automatically decoded when they are returned from
 a query.
@@ -283,9 +325,19 @@ local my_tbl = {hello = "world"}
 pg:query("insert into some_table (some_json_col) values($1)", as_json(my_tbl))
 ```
 
-### hstore
+<a name="decode-json"></a>
+You can manually decode a PostgreSQL json value from string using the
+`decode_json(tbl)` function.
 
-Because `hstore` is an extension type, a query is reuired to find out the type
+```lua
+local decode_json = require("pgmoon.json").decode_json
+local res = pg:query("select * from some_table")
+local json_tbl = decode_json(res[1].json_col)
+```
+
+### <a name="as-hstore"></a>hstore
+
+Because `hstore` is an extension type, a query is required to find out the type
 id before pgmoon can automatically decode it. Call the `setup_hstore` method on
 your connection object after connecting to set it up.
 
@@ -296,7 +348,7 @@ pg:connect()
 pg:setup_hstore()
 ```
 
-Use `as_hstore` to encode a Lua table into hstore syntax when updating and
+Use `as_hstore(val)` to encode a Lua table into hstore syntax when updating and
 inserting:
 
 ```lua
@@ -305,7 +357,8 @@ local tbl = {foo = "bar"}
 pg:query("insert into some_table (hstore_col) values($1)", as_hstore(tbl))
 ```
 
-You can manually decode a hstore value from string using the `decode_hstore`
+<a name="decode-hstore"></a>
+You can manually decode a hstore value from string using the `decode_hstore(tbl)`
 function. This is only required if you didn't call `setup_hstore`.
 
 ```lua
