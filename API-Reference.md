@@ -18,7 +18,6 @@
 | [`postgres:keepalive(...)`](#keepalive) | Relinquishes socket to OpenResty socket pool using `setkeepalive`. |
 | [`postgres:query(query_string, ...)`](#query) | Sends a query to the server with optional parameters. |
 | [`postgres:as_ident(val)`](#as-ident) | Escapes a Lua value for use as a PostgreSQL identifier. |
-| [`as_array(tbl)`](#as-array) | Escapes a Lua table for use as a PostgreSQL array value. |
 | [`as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
 | [`as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
 | **[Old string concatenation methods](using-string-concatenation-to-generate-queries)** | |
@@ -29,9 +28,6 @@
 
 | function | description
 | --- | ---
-| [`as_array(tbl)`](#as-array) | Escapes a Lua table for use as a PostgreSQL array value. |
-| [`as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
-| [`as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
 | [`decode_json(tbl)`](#decode-json) | Converts a PostgreSQL json or jsonb result value to a Lua table. |
 | [`decode_hstore(tbl)`](#decode-hstore) | Converts a PostgreSQL hstore result value to a Lua table. |
 | **[Old string concatenation methods](using-string-concatenation-to-generate-queries)** | |
@@ -298,18 +294,17 @@ pg:query("select * from cars where cylinders = $1 and displacement = $2",  6, 2.
 pg:query("select * from cars where make = $1 and model = $2",  "Honda", "Odyssey")
 ```
 
-### <a name="as-array"></a>Arrays
+### Arrays
 
 Arrays are automatically decoded when they are returned from a query. Numeric,
 string, and boolean types are automatically loaded accordingly. Nested arrays
 are also supported.
 
-Use `as_array` to encode a Lua table to array syntax for a query:
+pgmoon automatically encodes a Lua table to array syntax for a query:
 
 ```lua
-local as_array = require("pgmoon.arrays").as_array
 local my_array = {1,2,3,4,5}
-pg:query("insert into some_table (some_arr_col) values($1)",  as_array(my_array))
+pg:query("insert into some_table (some_arr_col) values($1)",  my_array)
 ```
 
 ### <a name="as-json"></a>JSON
