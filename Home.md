@@ -38,7 +38,7 @@ pg:disconnect()
 
 ### SSL connections
 
-pgmoon can establish an SSL connection to a Postgres server. It can also refuse
+pgmoon can establish an SSL connection to a PostgreSQL server. It can also refuse
 to connect to it if the server does not support SSL.
 Just as pgmoon depends on LuaSocket for usage outside of OpenResty, it depends
 on LuaSec for SSL connections in such contexts.
@@ -79,8 +79,8 @@ Alternatively whether using OpenResty or not, you can use 3rd party connection p
 
 ### Authentication types
 
-Postgres has several authentication methods. pgmoon currently supports
-Trust and MD5 authentication.
+PostgreSQL has several authentication methods. pgmoon currently supports
+"trust" and "md5" authentication.
 
 ## [[API Reference]]
 
