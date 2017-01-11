@@ -1,41 +1,26 @@
 * [Object Model](#object-model)
-* [Type Conversion](#type-conversion)
+* [Data Types](#data-types)
 
-## Object Model
+# Object Model
 
-Functions in table returned by `require("pgmoon")`:
+## Functions in Lua table returned by `require("pgmoon")`:
 
-<table>
-<thead><tr><th>method</th><th>returns</th><th>description</th></tr></thead>
-<tbody>
-  <tr><td><pre>new(options={})</pre></td>
-      <td>Postgres object</td>
-      <td>Creates a new `Postgres` object. Does not connect automatically. Takes a table of options.
-          The table can have the following keys:
-        <ul>
-          <li><b>host:</b> the host to connect to (default: `"127.0.0.1"`)
-          <li><b>port:</b> the port to connect to (default: `"5432"`)
-          <li><b>user:</b> the database username to authenticate (default: `"postgres"`)
-          <li><b>database:</b> (required) the database name to connect to
-          <li><b>password:</b> password for authentication, optional depending on server configuration
-          <li><b>ssl:</b> enable ssl (default: `false`)
-          <li><b>ssl_verify:</b> verify server certificate (default: `nil`)
-          <li><b>ssl_required:</b> abort the connection if the server does not support SSL connections (default: `nil`)
-          <li><b>pool:</b> name of pool to use when using OpenResty cosocket (defaults to `"#{host}:#{port}:#{database}"`)
-          <li><b>socket_type:</b> the type of socket to use, one of: "nginx", "luasocket", "cqueues" (default: "nginx" if in nginx, "luasocket" otherwise)
-        </ul></td></tr>
-</tbody>
-</table>
+| function | description
+| --- | ---
+| [`new(options={})`](#newoptions) | Creates a new `Postgres` object. Does not connect automatically. |
+
+## Methods on the `Postgres` object returned by `new`:
 
 | method | description
 | --- | ---
-| [`Postgres:new(options={})`](#newoptions) | Creates a new `Postgres` object. Does not connect automatically. |
-| `Postgres:connect()` | Connects to the PostgreSQL server using the credentials specified in `:new(...)`. |
-| `Postgres:disconnect()` | Closes the socket to the server if one is open. |
-| `Postgres:keepalive(...)` | Relinquishes socket to OpenResty socket pool via the `setkeepalive` method. |
-| `Postgres:query(query_string, ...)` | Sends a query to the server. |
+| [`Postgres:connect()`](#connect) | Connects to PostgreSQL using the credentials specified in `:new(...)`. |
+| [`Postgres:disconnect()`](#disconnect) | Closes the socket to the server if one is open. |
+| [`Postgres:keepalive(...)`](#keepalive) | Relinquishes socket to OpenResty socket pool using `setkeepalive`. |
+| [`Postgres:query(query_string, ...)`](#query) | Sends a query to the server. |
 
-### `new(options={})`
+---
+
+## `new(options={})`
 
 Creates a new `Postgres` object. Does not connect automatically. Takes a table
 of options. The table can have the following keys:
@@ -51,28 +36,62 @@ of options. The table can have the following keys:
 * `"pool"`: optional name of pool to use when using OpenResty cosocket (defaults to `"#{host}:#{port}:#{database}"`)
 * `"socket_type"`: optional, the type of socket to use, one of: `"nginx"`, `"luasocket"`, `cqueues` (default: `"nginx"` if in nginx, `"luasocket"` otherwise)
 
-Methods on the `Postgres` object returned by `new`:
+### Example
 
-### `success, err = postgres:connect()`
+```lua
+  local pgmoon = require("pgmoon")
+  local pg = pgmoon.new({ database = "demo" })
+```
+
+---
+
+## <a name="connect"></a>`success, err = postgres:connect()`
 
 Connects to the Postgres server using the credentials specified in the call to
 `new`. On success returns `true`, on failure returns `nil` and the error
 message.
 
+### Example
 
-### `success, err = postgres:disconnect()`
+```lua
+  local pgmoon = require("pgmoon")
+  local pg = pgmoon.new({ database = "demo" })
+  assert(pg:connect())
+```
+
+---
+
+## <a name="disconnect"></a>`success, err = postgres:disconnect()`
 
 Closes the socket to the server if one is open. No other methods should be
 called on the object after this other than another call to connect.
 
+### Example
 
-### `success, err = postgres:keepalive(...)`
+```lua
+  assert(pg:connect())
+  ...
+  pg:disconnect()
+```
 
-Relinquishes socket to OpenResty socket pool via the `setkeepalive` method. Any
-arguments passed here are also passed to `setkeepalive`.
+---
 
-### `result, num_queries = postgres:query(query_string, ...)`
-### `result, err, partial, num_queries = postgres:query(query_string, ...)`
+## <a name="keepalive"></a>`success, err = postgres:keepalive(...)`
+
+Relinquishes socket to OpenResty socket pool via the [`setkeepalive`](https://github.com/openresty/lua-nginx-module#tcpsocksetkeepalive) method. Any arguments passed here (if any) are also passed to `setkeepalive`.
+
+### Example
+
+```lua
+  assert(pg:connect())
+  ...
+  pg:keepalive()  -- instead of pg:disconnect()
+```
+
+---
+
+## <a name="query"></a>`result, num_queries = postgres:query(query_string, ...)`
+## `result, err, partial, num_queries = postgres:query(query_string, ...)`
 
 Sends a query to the server. On failure returns `nil` and the error message.
 
@@ -82,6 +101,8 @@ On success returns a result depending on the kind of query sent.
 result set will return an array table of results. Each result is a hash table
 where the key is the name of the column and the value is the result for that
 row of the result.
+
+### Examples
 
 ```lua
 local res = pg:query("select id, name from users")
@@ -119,7 +140,6 @@ Might return:
 ```
 
 Any queries with no result set or updated rows will return `true`.
-
 
 This method also supports sending multiple queries at once by separating them
 with a `;`. The number of queries executed is returned as a second return value
@@ -168,43 +188,55 @@ further ones may fail. If there is a failure with multiple queries then the
 partial result and partial number of queries executed is returned after the
 error message.
 
+---
 
-### escaped = postgres:escape_literal(val)
+## escaped = postgres:escape_literal(val)
 
 Escapes a Lua value for use as a Postgres value interpolated into a query
 string. When sending user provided data into a query you should use this method
 to prevent SQL injection attacks.
 
-**Note: you do not need this method when using parameterized queries.**
+**Note: Do not use this method with parameterized queries.**
 
-### escaped = postgres:escape_identifier(val)
+---
 
-Escapes a Lua value for use as a Postgres identifier. This includes things like
-table or column names. This does not include regular values, you should use
-`escape_literal` for that. Identifier escaping is required when names collide
-with built in language keywords.
+## escaped = postgres:escape_identifier(val)
 
-**Note: you do not need this method when using parameterized queries.**
+Escapes a Lua value for use as a PostgreSQL identifier. This includes things like
+table or column names where you are concatenating strings to generate your database
+query. This does not include regular values, you should use `escape_literal` for
+that. Identifier escaping is required when names collide with built in language
+keywords.
 
-### str = tostring(postgres)
+**Note: Do not use this method with parameterized queries. Use `postgres:as_identifier(val)` instead.**
 
-Returns string representation of current state of `Postgres` object.
+---
 
-## Type Conversion
+## str = tostring(postgres)
 
-Postgres has a very rich set of types built in. pgmoon will do its best to
-convert any Postgres types into the appropriate Lua type.
+Returns string representation of current state of `Postgres` object instance.
 
-All integer, floating point, and numeric types are converted into Lua's number
-type. The boolean type is converted into a Lua boolean. The JSON type is
-decoded into a Lua table using [Lua CJSON][1]. Lua tables can be encoded to JSON as
-described below.
+---
 
-Any array types are automatically converted to Lua array tables. If you need to
-encode an array in Lua to Postgres' array syntax you can use the
-`pgmoon.arrays` module. See below.
+# Data Types
+
+PostgreSQL has a very rich set of types built in. pgmoon will do its best to
+convert any PostgreSQL types into the appropriate Lua type.
+
+## Retrieving Values
+
+All integer, floating point, and numeric types returned from database queries
+are converted into Lua's number type. The boolean type is converted into a Lua
+boolean. The JSON type is decoded into a Lua table using [Lua CJSON][1]. Lua
+tables can be encoded to [JSON](#JSON) or to [hstore](#hstore) as described below.
+
+Any returned array types from queries are automatically converted to Lua array
+tables. If you need to encode an array in Lua to Postgres' array syntax you can
+use the [`pgmoon.arrays`](#Arrays) module.
 
 Any other types are returned as Lua strings.
+
+## Querying the Database
 
 ### Booleans
 
@@ -282,7 +314,29 @@ local res = pg:query("select * from some_table")
 local hstore_tbl = decode_hstore(res[1].hstore_col)
 ```
 
-### Converting `NULL`s
+## Using String Concatenation to Generate Queries
+
+**Warning: Concatenating strings for database queries is more error prone than
+parameterized queries without improving speed or readability.**
+
+Parameterized queries safely and automatically encode values for use with
+PostgreSQL queries. If you are concatenating strings to generate your database
+query, be sure to use `postgres:escape_literal(val)` or similar method calls
+to avoid potential SQL injection vulnerabilities.
+
+```lua
+local car_table = "cars"
+local manual    = true
+local cylinders = 6
+local car_make  = "Honda"
+
+local result = pg:query("select * from " .. pg:escape_identifier(car_table) ..
+                        " where manual_transmission = " .. pg:escape_literal(manual) ..
+                        " and cyliders = " .. pg:escape_literal(num_cylinders) ..
+                        " and make = " .. pg:escape_literal(car_make))
+```
+
+## Converting `NULL`s
 
 By default `NULL`s in Postgres are converted to `nil`, meaning they aren't
 visible in the resulting tables. If you want to convert `NULL`s to some visible
@@ -319,6 +373,6 @@ local res = pg:query("insert into log_table (ip, url, referrer) VALUES($1, $2, $
                      ngx.req.get_headers()["Referer"] or pg:NULL)
 ```
 
-## References
+# References
 
 * [1] https://www.kyne.com.au/~mark/software/lua-cjson-manual.html
