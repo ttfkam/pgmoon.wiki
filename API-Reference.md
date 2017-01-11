@@ -18,8 +18,8 @@
 | [`postgres:keepalive(...)`](#keepalive) | Relinquishes socket to OpenResty socket pool using `setkeepalive`. |
 | [`postgres:query(query_string, ...)`](#query) | Sends a query to the server with optional parameters. |
 | [`postgres:as_ident(val)`](#as-ident) | Escapes a Lua value for use as a PostgreSQL identifier. |
-| [`as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
-| [`as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
+| [`postgres:as_json(tbl)`](#as-json) | Escapes a Lua table for use as a PostgreSQL JSON value. |
+| [`postgres:as_hstore(tbl)`](#as-hstore) | Escapes a Lua table for use as a PostgreSQL hstore value. |
 | **[Old string concatenation methods](using-string-concatenation-to-generate-queries)** | |
 | [`postgres:escape_identifier(val)`](#escape-ident) | Escapes a Lua value for use as a PostgreSQL identifier. |
 | [`postgres:escape_literal(val)`](#escape-literal) | Escapes a Lua value for use as a PostgreSQL value. |
@@ -246,7 +246,7 @@ your database query. This does not include regular values, you should use
 `escape_literal` for that. Identifier escaping is required when names collide with
 built in language keywords.
 
-**Warning: Do not use this method with parameterized queries. Use `pg:as_identifier(val)` instead.**
+**Warning: Do not use this method with parameterized queries. Use `pg:as_ident(val)` instead.**
 
 ---
 
@@ -312,12 +312,11 @@ pg:query("insert into some_table (some_arr_col) values($1)",  my_array)
 `json` and `jsonb` types are automatically decoded when they are returned from
 a query.
 
-Use `as_json` to encode a Lua table to the JSON syntax for a query:
+Use `pg:as_json` to encode a Lua table to the JSON syntax for a query:
 
 ```lua
-local as_json = require("pgmoon.json").as_json
 local my_tbl = {hello = "world"}
-pg:query("insert into some_table (some_json_col) values($1)", as_json(my_tbl))
+pg:query("insert into some_table (some_json_col) values($1)", pg:as_json(my_tbl))
 ```
 
 <a name="decode-json"></a>
@@ -343,13 +342,12 @@ pg:connect()
 pg:setup_hstore()
 ```
 
-Use `as_hstore(val)` to encode a Lua table into hstore syntax when updating and
+Use `pg:as_hstore(val)` to encode a Lua table into hstore syntax when updating and
 inserting:
 
 ```lua
-local as_hstore = require("pgmoon.hstore").as_hstore
 local tbl = {foo = "bar"}
-pg:query("insert into some_table (hstore_col) values($1)", as_hstore(tbl))
+pg:query("insert into some_table (hstore_col) values($1)", pg:as_hstore(tbl))
 ```
 
 <a name="decode-hstore"></a>
